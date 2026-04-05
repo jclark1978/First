@@ -1,8 +1,391 @@
-this is some text
--- THis is a second line I've just added...  Like a Boss!
-Third line dawg
-Fourth Line Kitty Cat
-Fifth lne ajdlkfjalksdf
-Sixth Line added here homie
-Seventh Line but this time I added it in Master
-This is an Eighth line...
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Turn Scorekeeper</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #111827;
+        --card-alt: #1f2937;
+        --text: #f9fafb;
+        --muted: #9ca3af;
+        --accent: #22c55e;
+        --danger: #ef4444;
+        --border: #374151;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: linear-gradient(180deg, #020617 0%, #111827 100%);
+        color: var(--text);
+      }
+
+      .app {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 1rem;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+
+      .sub {
+        margin: 0.2rem 0 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .btn {
+        border: 1px solid var(--border);
+        border-radius: 0.6rem;
+        background: var(--card-alt);
+        color: var(--text);
+        font-weight: 600;
+        padding: 0.65rem 0.85rem;
+        cursor: pointer;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.2);
+        border-color: #7f1d1d;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+      }
+
+      .player-card {
+        border: 1px solid var(--border);
+        border-radius: 0.9rem;
+        background: rgba(17, 24, 39, 0.85);
+        backdrop-filter: blur(6px);
+        padding: 0.9rem;
+      }
+
+      .player-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .player-name {
+        font-size: 1.15rem;
+        font-weight: 700;
+      }
+
+      .score {
+        color: var(--accent);
+        font-size: 1.7rem;
+        font-weight: 800;
+      }
+
+      .controls {
+        margin-top: 0.75rem;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.45rem;
+      }
+
+      .controls .btn {
+        padding: 0.6rem 0.45rem;
+      }
+
+      .amount-area,
+      .note-area {
+        margin-top: 0.65rem;
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      input {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 0.6rem;
+        background: #0b1220;
+        color: var(--text);
+        padding: 0.65rem;
+        font-size: 1rem;
+      }
+
+      .history {
+        margin-top: 0.8rem;
+        border-top: 1px solid var(--border);
+        padding-top: 0.6rem;
+      }
+
+      .history h3 {
+        margin: 0 0 0.5rem;
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+
+      .entry {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.35rem;
+        border: 1px solid #243041;
+        border-radius: 0.6rem;
+        padding: 0.45rem;
+        margin-bottom: 0.45rem;
+        background: #0b1220;
+      }
+
+      .entry-meta {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .entry-amount {
+        font-weight: 700;
+      }
+
+      .entry-actions {
+        display: flex;
+        gap: 0.3rem;
+      }
+
+      .entry-actions .btn {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.8rem;
+      }
+
+      .empty {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      @media (min-width: 740px) {
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="header">
+        <div>
+          <h1>Turn Scorekeeper</h1>
+          <p class="sub">Track and edit scores for Amanda, Jeff, Sharon, and Eric.</p>
+        </div>
+        <button class="btn btn-danger" id="resetAll">Reset All</button>
+      </div>
+
+      <section id="players" class="grid" aria-live="polite"></section>
+    </div>
+
+    <script>
+      const PLAYER_NAMES = ["Amanda", "Jeff", "Sharon", "Eric"];
+      const STORAGE_KEY = "turn-scorekeeper-v1";
+
+      function createInitialState() {
+        return PLAYER_NAMES.map((name) => ({
+          name,
+          history: []
+        }));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || parsed.length !== PLAYER_NAMES.length) {
+            return createInitialState();
+          }
+          return parsed;
+        } catch {
+          return createInitialState();
+        }
+      }
+
+      let players = loadState();
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+      }
+
+      function totalScore(player) {
+        return player.history.reduce((sum, item) => sum + item.amount, 0);
+      }
+
+      function formatAmount(num) {
+        return `${num >= 0 ? "+" : ""}${num}`;
+      }
+
+      function addEntry(playerIndex, amount, note = "") {
+        if (!Number.isFinite(amount) || amount === 0) return;
+        players[playerIndex].history.unshift({
+          id: crypto.randomUUID(),
+          amount,
+          note,
+          timestamp: new Date().toISOString()
+        });
+        saveState();
+        render();
+      }
+
+      function removeEntry(playerIndex, entryId) {
+        players[playerIndex].history = players[playerIndex].history.filter((entry) => entry.id !== entryId);
+        saveState();
+        render();
+      }
+
+      function editEntry(playerIndex, entryId) {
+        const entry = players[playerIndex].history.find((item) => item.id === entryId);
+        if (!entry) return;
+
+        const amountRaw = prompt("Edit amount (negative or positive number):", String(entry.amount));
+        if (amountRaw === null) return;
+        const nextAmount = Number(amountRaw);
+        if (!Number.isFinite(nextAmount) || nextAmount === 0) {
+          alert("Please enter a valid non-zero number.");
+          return;
+        }
+
+        const noteRaw = prompt("Edit note (optional):", entry.note || "");
+        if (noteRaw === null) return;
+
+        entry.amount = nextAmount;
+        entry.note = noteRaw.trim();
+        saveState();
+        render();
+      }
+
+      function playerCard(player, playerIndex) {
+        const total = totalScore(player);
+        const entries = player.history
+          .map((entry) => {
+            const when = new Date(entry.timestamp).toLocaleTimeString([], {
+              hour: "numeric",
+              minute: "2-digit"
+            });
+            return `
+              <article class="entry">
+                <div>
+                  <div class="entry-amount">${formatAmount(entry.amount)}</div>
+                  <div class="entry-meta">${entry.note ? `${entry.note} · ` : ""}${when}</div>
+                </div>
+                <div class="entry-actions">
+                  <button class="btn" data-action="edit" data-player="${playerIndex}" data-entry="${entry.id}">Edit</button>
+                  <button class="btn btn-danger" data-action="delete" data-player="${playerIndex}" data-entry="${entry.id}">Del</button>
+                </div>
+              </article>`;
+          })
+          .join("");
+
+        return `
+          <section class="player-card">
+            <div class="player-head">
+              <div class="player-name">${player.name}</div>
+              <div class="score">${total}</div>
+            </div>
+
+            <div class="controls">
+              <button class="btn" data-action="quick" data-player="${playerIndex}" data-amount="-5">-5</button>
+              <button class="btn" data-action="quick" data-player="${playerIndex}" data-amount="-1">-1</button>
+              <button class="btn" data-action="quick" data-player="${playerIndex}" data-amount="1">+1</button>
+              <button class="btn" data-action="quick" data-player="${playerIndex}" data-amount="5">+5</button>
+            </div>
+
+            <div class="amount-area">
+              <input type="number" inputmode="numeric" step="1" placeholder="Custom amount" data-role="amount" data-player="${playerIndex}" />
+              <button class="btn" data-action="custom-add" data-player="${playerIndex}">Add</button>
+              <button class="btn" data-action="custom-sub" data-player="${playerIndex}">Sub</button>
+            </div>
+            <div class="note-area">
+              <input type="text" maxlength="60" placeholder="Turn note (optional)" data-role="note" data-player="${playerIndex}" />
+            </div>
+
+            <div class="history">
+              <h3>Turn History</h3>
+              ${entries || '<p class="empty">No turns yet.</p>'}
+            </div>
+          </section>`;
+      }
+
+      function render() {
+        const root = document.getElementById("players");
+        root.innerHTML = players.map(playerCard).join("");
+      }
+
+      document.addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+
+        const action = button.dataset.action;
+        const playerIndex = Number(button.dataset.player);
+
+        if (button.id === "resetAll") {
+          const ok = confirm("Reset every player score and history?");
+          if (ok) {
+            players = createInitialState();
+            saveState();
+            render();
+          }
+          return;
+        }
+
+        if (!Number.isInteger(playerIndex) || playerIndex < 0 || playerIndex >= players.length) {
+          return;
+        }
+
+        if (action === "quick") {
+          addEntry(playerIndex, Number(button.dataset.amount), "Quick adjust");
+          return;
+        }
+
+        if (action === "custom-add" || action === "custom-sub") {
+          const amountEl = document.querySelector(`input[data-role="amount"][data-player="${playerIndex}"]`);
+          const noteEl = document.querySelector(`input[data-role="note"][data-player="${playerIndex}"]`);
+          const rawAmount = Number(amountEl.value);
+
+          if (!Number.isFinite(rawAmount) || rawAmount <= 0) {
+            alert("Enter a positive amount first.");
+            return;
+          }
+
+          const signedAmount = action === "custom-sub" ? -rawAmount : rawAmount;
+          addEntry(playerIndex, signedAmount, noteEl.value.trim());
+          amountEl.value = "";
+          noteEl.value = "";
+          return;
+        }
+
+        if (action === "delete") {
+          removeEntry(playerIndex, button.dataset.entry);
+          return;
+        }
+
+        if (action === "edit") {
+          editEntry(playerIndex, button.dataset.entry);
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
