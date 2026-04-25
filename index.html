@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#e94560" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ScoreKeeper" />
+  <title>ScoreKeeper</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ── HOME SCREEN ── -->
+<div id="screen-home" class="screen active">
+  <header class="app-header">
+    <h1 class="logo">🃏 ScoreKeeper</h1>
+    <p class="tagline">Track scores for any game</p>
+  </header>
+
+  <main class="home-main">
+    <section class="section-label">Choose a game</section>
+    <div class="game-grid" id="game-grid">
+      <!-- populated by JS -->
+    </div>
+
+    <section class="section-label">Recent sessions</section>
+    <div id="recent-list" class="recent-list">
+      <p class="empty-state">No recent games yet.</p>
+    </div>
+  </main>
+
+  <footer class="home-footer">
+    <button class="btn btn-outline" id="btn-custom-game">+ Custom game</button>
+  </footer>
+</div>
+
+<!-- ── SETUP SCREEN ── -->
+<div id="screen-setup" class="screen">
+  <header class="nav-header">
+    <button class="btn-back" id="setup-back">‹</button>
+    <h2 id="setup-title">New Game</h2>
+    <span></span>
+  </header>
+
+  <main class="setup-main">
+    <label class="field-label">Game name
+      <input type="text" id="setup-game-name" class="field-input" placeholder="e.g. Cribbage" />
+    </label>
+
+    <label class="field-label">Win condition
+      <select id="setup-win-condition" class="field-input">
+        <option value="highest">Highest score wins</option>
+        <option value="lowest">Lowest score wins</option>
+        <option value="target">First to target score</option>
+        <option value="rounds">Fixed number of rounds</option>
+        <option value="none">No win condition (manual end)</option>
+      </select>
+    </label>
+
+    <div id="setup-target-row" class="field-row hidden">
+      <label class="field-label">Target score
+        <input type="number" id="setup-target" class="field-input" value="121" min="1" />
+      </label>
+    </div>
+
+    <div id="setup-rounds-row" class="field-row hidden">
+      <label class="field-label">Number of rounds
+        <input type="number" id="setup-rounds" class="field-input" value="10" min="1" />
+      </label>
+    </div>
+
+    <div class="section-label">Players</div>
+    <div id="player-list" class="player-setup-list">
+      <!-- populated by JS -->
+    </div>
+    <button class="btn btn-outline btn-full" id="btn-add-player">+ Add player</button>
+
+    <div class="section-label" style="margin-top:1.5rem">Score entry</div>
+    <div class="toggle-group">
+      <button class="toggle-btn active" data-mode="delta">Add/subtract points</button>
+      <button class="toggle-btn" data-mode="absolute">Set total directly</button>
+    </div>
+  </main>
+
+  <footer class="screen-footer">
+    <button class="btn btn-primary btn-full" id="btn-start-game">Start game</button>
+  </footer>
+</div>
+
+<!-- ── SCORING SCREEN ── -->
+<div id="screen-scoring" class="screen">
+  <header class="nav-header">
+    <button class="btn-back" id="scoring-back">‹</button>
+    <div class="game-info">
+      <h2 id="scoring-title">Game</h2>
+      <span id="scoring-round" class="round-badge"></span>
+    </div>
+    <button class="btn-icon" id="btn-end-game" title="End game">✓</button>
+  </header>
+
+  <main class="scoring-main">
+    <div id="scoreboard" class="scoreboard">
+      <!-- player cards rendered by JS -->
+    </div>
+
+    <div id="score-entry-panel" class="entry-panel">
+      <div class="entry-header">
+        <span id="entry-player-name" class="entry-name">Select a player</span>
+        <button class="btn-icon entry-close" id="btn-entry-close">✕</button>
+      </div>
+      <div class="entry-body">
+        <button class="entry-btn minus" id="btn-decrement">−</button>
+        <input type="number" id="entry-value" class="entry-input" value="1" min="0" />
+        <button class="entry-btn plus" id="btn-increment">+</button>
+      </div>
+      <div class="quick-scores" id="quick-scores">
+        <!-- quick-score chips inserted by JS -->
+      </div>
+      <button class="btn btn-primary btn-full" id="btn-apply-score">Apply score</button>
+    </div>
+
+    <div id="history-panel" class="history-panel">
+      <div class="section-label">Score history</div>
+      <ul id="history-list" class="history-list"></ul>
+    </div>
+  </main>
+</div>
+
+<!-- ── RESULTS SCREEN ── -->
+<div id="screen-results" class="screen">
+  <header class="nav-header">
+    <span></span>
+    <h2>Results</h2>
+    <span></span>
+  </header>
+
+  <main class="results-main">
+    <div id="winner-banner" class="winner-banner"></div>
+    <ol id="final-standings" class="final-standings"></ol>
+  </main>
+
+  <footer class="screen-footer">
+    <button class="btn btn-outline btn-half" id="btn-play-again">Play again</button>
+    <button class="btn btn-primary btn-half" id="btn-home">Home</button>
+  </footer>
+</div>
+
+<!-- ── CUSTOM GAME DIALOG ── -->
+<div id="dialog-custom" class="dialog-overlay hidden">
+  <div class="dialog">
+    <h3>Custom game</h3>
+    <label class="field-label">Game name
+      <input type="text" id="custom-name" class="field-input" placeholder="My game" />
+    </label>
+    <div class="dialog-actions">
+      <button class="btn btn-outline" id="custom-cancel">Cancel</button>
+      <button class="btn btn-primary" id="custom-ok">Create</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
