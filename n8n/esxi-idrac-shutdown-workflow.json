@@ -1,0 +1,91 @@
+{
+  "name": "ESXi VM Shutdown -> iDRAC Host Poweroff",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1111111-1111-1111-1111-111111111111",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeCommand",
+        "command": "set -e\n\n# Shut down all running VMs on ESXi\nRUNNING_IDS=$(vim-cmd vmsvc/getallvms | awk 'NR>1 {print $1}' | while read -r VMID; do\n  POWER=$(vim-cmd vmsvc/power.getstate \"$VMID\" 2>/dev/null | tail -n1 || true)\n  if [ \"$POWER\" = \"Powered on\" ]; then\n    echo \"$VMID\"\n  fi\ndone)\n\nif [ -z \"$RUNNING_IDS\" ]; then\n  echo \"No running VMs found.\"\nelse\n  echo \"Running VM IDs: $RUNNING_IDS\"\n  for VMID in $RUNNING_IDS; do\n    echo \"Attempting guest shutdown for VMID $VMID\"\n    vim-cmd vmsvc/power.shutdown \"$VMID\" || true\n  done\n\n  # Wait up to 10 minutes for graceful shutdown\n  for _ in $(seq 1 60); do\n    STILL_ON=0\n    for VMID in $RUNNING_IDS; do\n      POWER=$(vim-cmd vmsvc/power.getstate \"$VMID\" 2>/dev/null | tail -n1 || true)\n      if [ \"$POWER\" = \"Powered on\" ]; then\n        STILL_ON=1\n      fi\n    done\n\n    if [ \"$STILL_ON\" -eq 0 ]; then\n      echo \"All VMs are powered off.\"\n      exit 0\n    fi\n\n    sleep 10\n  done\n\n  # Force stop any remaining powered-on VMs\n  echo \"Graceful timeout reached. Forcing power off for remaining VMs.\"\n  for VMID in $RUNNING_IDS; do\n    POWER=$(vim-cmd vmsvc/power.getstate \"$VMID\" 2>/dev/null | tail -n1 || true)\n    if [ \"$POWER\" = \"Powered on\" ]; then\n      echo \"Force power off VMID $VMID\"\n      vim-cmd vmsvc/power.off \"$VMID\" || true\n    fi\n  done\nfi\n\n# Final confirmation: fail node if any VM remains powered on\nANY_ON=$(vim-cmd vmsvc/getallvms | awk 'NR>1 {print $1}' | while read -r VMID; do\n  POWER=$(vim-cmd vmsvc/power.getstate \"$VMID\" 2>/dev/null | tail -n1 || true)\n  if [ \"$POWER\" = \"Powered on\" ]; then\n    echo \"$VMID\"\n  fi\ndone)\n\nif [ -n \"$ANY_ON\" ]; then\n  echo \"ERROR: Some VMs are still running: $ANY_ON\"\n  exit 1\nfi\n\necho \"Confirmed: no running VMs remain.\""
+      },
+      "id": "b2222222-2222-2222-2222-222222222222",
+      "name": "ESXi: Shutdown VMs and Confirm",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        560,
+        300
+      ],
+      "credentials": {
+        "sshPassword": {
+          "id": "REPLACE_WITH_ESXI_CREDENTIAL_ID",
+          "name": "ESXi SSH (10.92.201.100)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeCommand",
+        "command": "# iDRAC command to gracefully power down ESXi host\n# Requires racadm support on your iDRAC account\nracadm serveraction powerdown"
+      },
+      "id": "c3333333-3333-3333-3333-333333333333",
+      "name": "iDRAC: Power Down ESXi Host",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        900,
+        300
+      ],
+      "credentials": {
+        "sshPassword": {
+          "id": "REPLACE_WITH_IDRAC_CREDENTIAL_ID",
+          "name": "iDRAC SSH (10.92.201.99)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "ESXi: Shutdown VMs and Confirm",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ESXi: Shutdown VMs and Confirm": {
+      "main": [
+        [
+          {
+            "node": "iDRAC: Power Down ESXi Host",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "d4444444-4444-4444-4444-444444444444",
+  "meta": {
+    "instanceId": "replace-with-your-instance-id"
+  },
+  "id": "ESXi-IDRAC-Shutdown-Workflow",
+  "tags": []
+}
