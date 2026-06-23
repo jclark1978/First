@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Dart Scorer">
+  <title>🎯 Dart Scorer</title>
+  <link rel="stylesheet" href="dart.css">
+</head>
+<body>
+
+<!-- ── SETUP SCREEN ── -->
+<div id="screen-setup" class="screen active">
+  <header class="setup-header">
+    <div class="app-logo">🎯</div>
+    <h1>Dart Scorer</h1>
+    <p class="setup-subtitle">Professional dart scoring</p>
+  </header>
+
+  <main class="setup-main">
+
+    <div class="setup-section">
+      <div class="setup-label">Game Type</div>
+      <div class="game-type-row">
+        <button class="game-type-btn selected" data-type="501">501</button>
+        <button class="game-type-btn" data-type="301">301</button>
+        <button class="game-type-btn" data-type="cricket">Cricket</button>
+      </div>
+    </div>
+
+    <div class="setup-section" id="double-out-section">
+      <div class="setup-toggle-row">
+        <div>
+          <div class="setup-label">Double Out</div>
+          <div class="setup-toggle-desc">Must finish on a double or bullseye</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="double-out-toggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="setup-section">
+      <div class="setup-label">Players</div>
+      <div class="player-count-row">
+        <button class="count-btn" id="count-minus" onclick="adjustCount(-1)" disabled>−</button>
+        <span id="count-display">2</span>
+        <button class="count-btn" id="count-plus" onclick="adjustCount(1)">+</button>
+      </div>
+      <div id="player-names"></div>
+    </div>
+
+    <button class="start-btn" onclick="startGame()">Start Game ›</button>
+  </main>
+</div>
+
+<!-- ── GAME SCREEN ── -->
+<div id="screen-game" class="screen">
+  <div id="game-header"></div>
+  <div id="game-body"></div>
+  <div id="game-input"></div>
+</div>
+
+<!-- ── WIN SCREEN ── -->
+<div id="screen-win" class="screen">
+  <div id="win-content"></div>
+</div>
+
+<script src="dart.js"></script>
+</body>
+</html>
