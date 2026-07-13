@@ -14,17 +14,23 @@ customer's existing product against ours, over a 1-5 year horizon.
 | Sheet | Purpose |
 |---|---|
 | **Instructions** | How to use the tool, and tips for presenting it to customers. |
-| **Inputs** | The only sheet you edit. Customer name, analysis horizon (1-5 years), CapEx and OpEx line items for both the existing solution and ours, and annual cost-escalation rates. |
-| **Calculations** | Year-by-year cost, cumulative cost, annual savings, cumulative savings, ROI %, and payback period — all formula-driven off Inputs. Not normally edited. |
-| **Dashboard** | The customer-facing summary: KPI cards (total savings, ROI, payback period), a year-by-year table, and two charts (annual cost comparison, cumulative savings). |
+| **Inputs** | Customer name, analysis horizon (1-5 years), annual cost-escalation rates, and a small set of "other" CapEx/OpEx costs that aren't tied to any one product (implementation labor, training, etc.). |
+| **Product Detail** | One row per product/model/service being displaced — e.g. "18x Palo Alto PA-220 → 18x FortiGate 90G" — plus every other appliance, license, or service in scope. Qty × unit CapEx/OpEx per row, existing vs. replacement, with existing and replacement quantities allowed to differ (e.g. consolidating onto fewer, higher-capacity boxes). Totals roll up automatically into Inputs. |
+| **Calculations** | Year-by-year cost, cumulative cost, annual savings, cumulative savings, ROI %, and payback period — all formula-driven off Inputs (which itself pulls from Product Detail). Not normally edited. |
+| **Dashboard** | The customer-facing summary: KPI cards (total savings, ROI, payback period), a year-by-year table, two charts, and a "Savings by Product / Line Item" table showing the win/loss on each individual product swap. |
 
 ## Design choices
 
-- **CapEx vs. OpEx are modeled separately**, each with common line-item
-  categories (hardware, install, training, licensing, staffing, energy,
-  maintenance, etc.) rather than one lump sum per side. Specific,
-  defensible line items are far more persuasive to a customer than a
-  single number, and let you swap in real quotes/invoices as you get them.
+- **Costs are modeled product-by-product, not as one lump sum.** The
+  Product Detail tab is a repeatable table (20 rows, add more if needed)
+  of existing-product → replacement-product swaps with independent
+  quantities and unit pricing on each side. This is what makes a
+  "18x PA-220 → FG-90G, plus half a dozen other models and services"
+  scenario possible in one file: every displaced SKU gets its own row,
+  the Dashboard shows the savings (or cost) on each individual swap, and
+  everything still rolls up into one aggregate TCO story. The Inputs tab
+  only holds the handful of costs that genuinely aren't tied to a
+  specific product (install labor, training).
 - **Independent escalation rates per solution.** Legacy/incumbent systems
   often have OpEx that grows faster (aging hardware, support contract
   inflation) than a modern replacement. Modeling this separately is
