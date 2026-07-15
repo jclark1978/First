@@ -1,0 +1,320 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #0f1420;
+  color: #f2f2f2;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.screen { display: none; flex-direction: column; flex: 1; min-height: 0; }
+.screen.active { display: flex; }
+
+/* ---------- shared ---------- */
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a90a4;
+  margin: 0.5rem 1rem 0.5rem;
+}
+
+.btn {
+  border: none;
+  border-radius: 12px;
+  padding: 0.9rem 1.2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.06s ease, opacity 0.15s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn-full { width: 100%; }
+.btn-primary { background: #e94560; color: #fff; }
+.btn-outline { background: transparent; color: #e94560; border: 2px solid #e94560; }
+
+.btn-icon {
+  background: rgba(255,255,255,0.08);
+  color: #f2f2f2;
+  border: none;
+  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.btn-icon:active { transform: scale(0.92); }
+
+.hidden { display: none !important; }
+
+/* ---------- setup screen ---------- */
+.app-header {
+  text-align: center;
+  padding: 1.5rem 1rem 0.5rem;
+}
+.app-header h1 { margin: 0; font-size: 2rem; }
+.tagline { color: #8a90a4; margin: 0.25rem 0 0; font-size: 0.9rem; }
+
+.setup-main {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 1rem;
+}
+
+.player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0 1rem;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #1a2035;
+  border-radius: 12px;
+  padding: 0.4rem 0.4rem 0.4rem 0.9rem;
+}
+
+.player-row .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.player-row input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #f2f2f2;
+  font-size: 1rem;
+  padding: 0.6rem 0.2rem;
+  min-width: 0;
+}
+.player-row input:focus { outline: none; }
+
+.player-row .btn-remove {
+  background: transparent;
+  border: none;
+  color: #8a90a4;
+  font-size: 1.3rem;
+  padding: 0.3rem 0.5rem;
+  cursor: pointer;
+}
+
+.setup-main .btn-outline { margin: 0.8rem 1rem 0; width: calc(100% - 2rem); }
+
+.rules-text {
+  color: #a8adc0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  padding: 0 1rem;
+}
+
+.screen-footer {
+  padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom));
+  background: #0f1420;
+}
+
+/* ---------- game screen ---------- */
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0.8rem;
+  gap: 0.6rem;
+}
+
+.turn-indicator {
+  flex: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.turn-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8a90a4;
+}
+.turn-name {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #e94560;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.board-wrap {
+  flex: 1;
+  overflow: auto;
+  padding: 0 0.5rem;
+}
+
+table.board {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.board th, .board td {
+  text-align: center;
+  padding: 0;
+}
+
+.board thead th {
+  position: sticky;
+  top: 0;
+  background: #0f1420;
+  z-index: 2;
+  padding: 0.5rem 0.3rem;
+  vertical-align: bottom;
+}
+
+.board thead th.num-col-head { width: 3.2rem; }
+
+.player-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  border-radius: 10px;
+  padding: 0.35rem 0.2rem;
+  min-width: 0;
+}
+.player-head.active { background: rgba(233, 69, 96, 0.18); box-shadow: 0 0 0 2px #e94560 inset; }
+.player-head .p-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 5.5rem;
+}
+.player-head .p-score {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #f2f2f2;
+}
+
+.num-cell {
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #cfd3e0;
+  background: #171d30;
+}
+.num-cell .bull-dot {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: #e94560;
+  margin-left: 0.2em;
+  vertical-align: middle;
+}
+
+.mark-cell {
+  height: 3.1rem;
+  border: 1px solid #0f1420;
+  background: #1a2035;
+  vertical-align: middle;
+}
+
+.mark-cell .marks {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #4b5170;
+  line-height: 1;
+  user-select: none;
+}
+
+.mark-cell.tappable { cursor: pointer; }
+.mark-cell.tappable:active { transform: scale(0.94); }
+
+.mark-cell.has-marks .marks { color: #cfd3e0; }
+.mark-cell.closed { background: #23305a; }
+.mark-cell.closed .marks { color: #6fb8ff; }
+.mark-cell.scoring { background: #1e3a2e; }
+.mark-cell.scoring .marks { color: #4ade80; }
+.mark-cell.dead { background: #171d30; opacity: 0.45; }
+
+.mark-cell.tapped { animation: pop 0.18s ease; }
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.floater {
+  position: absolute;
+  font-weight: 900;
+  font-size: 1rem;
+  color: #4ade80;
+  pointer-events: none;
+  animation: floatUp 0.7s ease forwards;
+}
+@keyframes floatUp {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-1.6rem); }
+}
+
+.game-footer {
+  padding: 0.7rem 0.8rem calc(0.7rem + env(safe-area-inset-bottom));
+}
+
+/* ---------- winner overlay ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 8, 16, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 10;
+}
+
+.winner-card {
+  background: #1a2035;
+  border-radius: 18px;
+  padding: 2rem 1.5rem 1.5rem;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+.winner-emoji { font-size: 3rem; }
+.winner-title { font-size: 1.4rem; font-weight: 800; margin: 0.4rem 0 1rem; color: #e94560; }
+
+.final-standings {
+  list-style: none;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  text-align: left;
+}
+.final-standings li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.final-standings li:nth-child(odd) { background: rgba(255,255,255,0.04); }
+.final-standings li .rank { color: #8a90a4; margin-right: 0.5rem; }
